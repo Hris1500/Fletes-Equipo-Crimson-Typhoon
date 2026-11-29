@@ -1,4 +1,3 @@
-
 <?php
 
 header("Access-Control-Allow-Origin: *");
@@ -25,6 +24,8 @@ switch ($recurso) {
         require __DIR__ . "/api_ChoferesUnidades.php";
         break;
 
+    case "reportes":
+        require_once __DIR__ . "/api_Reportes.php";
     case "fletes":
     case "fletes_por_pagar":
         require __DIR__ . "/api_Fletes.php";

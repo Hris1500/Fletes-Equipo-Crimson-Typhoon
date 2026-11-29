@@ -1,5 +1,116 @@
-<div class="estado-vacio">
-    <img src="./imagenes/reportes.svg" alt="">
-    <h2>Reportes</h2>
-    <p>Esta sección todavía no está disponible.</p>
-</div>
+<section class="vista-reportes" x-data="vistaReportes()">
+    <form class="filtros" @change.debounce.400ms="cargar()" @submit.prevent="cargar()">
+        <div class="campo">
+            <label for="reporte-inicio">Salida desde</label>
+            <input id="reporte-inicio" type="date" x-model="filtros.inicio">
+        </div>
+
+        <div class="campo">
+            <label for="reporte-fin">Salida hasta</label>
+            <input id="reporte-fin" type="date" x-model="filtros.fin">
+        </div>
+
+        <div class="campo">
+            <label for="reporte-estatus">Estatus</label>
+            <select id="reporte-estatus" x-model="filtros.estatus">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en_transito">En tránsito</option>
+                <option value="finalizado">Finalizado</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="reporte-cliente">Cliente</label>
+            <select id="reporte-cliente" x-model="filtros.id_cliente">
+                <option value="">Todos</option>
+                <template x-for="cliente in clientes" :key="cliente.id_cliente">
+                    <option :value="String(cliente.id_cliente)" x-text="cliente.nombre"></option>
+                </template>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="reporte-chofer">Chofer</label>
+            <select id="reporte-chofer" x-model="filtros.id_chofer">
+                <option value="">Todos</option>
+                <template x-for="chofer in choferes" :key="chofer.id_chofer">
+                    <option :value="String(chofer.id_chofer)" x-text="chofer.nombre"></option>
+                </template>
+            </select>
+        </div>
+
+        <div class="filtros-acciones">
+            <button type="button" @click="limpiar()" :disabled="cargando">
+                Limpiar
+            </button>
+            <button type="button" @click="imprimir()" :disabled="cargando || Boolean(error)">
+                Imprimir / PDF
+            </button>
+        </div>
+    </form>
+
+    <p class="mensaje-carga" x-show="cargando">Cargando reporte...</p>
+    <p class="mensaje-error" x-show="error" x-text="error" role="alert"></p>
+
+    <div x-show="!error">
+        <h2 class="solo-impresion">Reporte de fletes</h2>
+
+        <div class="estadisticas estadisticas-reporte">
+            <article class="estadistica">
+                <h3>Fletes</h3>
+                <p x-text="registros.length"></p>
+            </article>
+            <article class="estadistica">
+                <h3>Monto total</h3>
+                <p x-text="formatearMonto(totalMonto)"></p>
+            </article>
+            <article class="estadistica">
+                <h3>Cobrado</h3>
+                <p x-text="formatearMonto(totalCobrado)"></p>
+            </article>
+            <article class="estadistica">
+                <h3>Por cobrar</h3>
+                <p x-text="formatearMonto(totalPorCobrar)"></p>
+            </article>
+        </div>
+
+        <div class="tabla-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Salida</th>
+                        <th>Cliente</th>
+                        <th>Chofer</th>
+                        <th>Unidad</th>
+                        <th>Ruta</th>
+                        <th>Estatus</th>
+                        <th>Pago</th>
+                        <th class="cifra">Monto</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <template x-for="flete in registros" :key="flete.id_flete">
+                        <tr>
+                            <td x-text="flete.id_flete"></td>
+                            <td class="sin-salto" x-text="flete.fecha_salida || 'Sin fecha'"></td>
+                            <td x-text="flete.cliente"></td>
+                            <td x-text="flete.chofer"></td>
+                            <td class="sin-salto" x-text="flete.placas"></td>
+                            <td x-text="flete.origen + ' - ' + flete.destino"></td>
+                            <td><span class="estatus" :class="flete.estatus" x-text="etiquetaEstatus(flete.estatus)"></span></td>
+                            <td><span class="estatus" :class="Number(flete.pagado) === 1 ? 'pagado' : 'por-pagar'" x-text="etiquetaPago(flete.pagado)"></span></td>
+                            <td class="sin-salto cifra" x-text="formatearMonto(flete.monto)"></td>
+                        </tr>
+                    </template>
+
+                    <tr x-show="!cargando && registros.length === 0">
+                        <td colspan="9">No hay fletes con esos filtros.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

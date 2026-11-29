@@ -30,9 +30,11 @@ function contexto() {
     const formatearMonto = valor => moneda.format(Number(valor) || 0);
     const etiquetaEstatus = estatus => ESTATUS[estatus] ?? estatus;
     const etiquetaPago = pagado => Number(pagado) === 1 ? "Pagado" : "Por pagar";
+    const sumarMontos = fletes =>
+        fletes.reduce((total, flete) => total + Number(flete.monto), 0);
 
-    async function solicitarAPI(recurso, { method = "GET", id, body } = {}) {
-        const parametros = new URLSearchParams({ recurso });
+    async function solicitarAPI(recurso, { method = "GET", id, body, filtros } = {}) {
+        const parametros = new URLSearchParams({ recurso, ...filtros });
 
         if (id != null) parametros.set("id", id);
 
@@ -105,7 +107,10 @@ function contexto() {
 
                 try {
                     const [registros, ...listas] = await Promise.all(
-                        [recurso, ...catalogos].map(nombre => solicitarAPI(nombre))
+                        [recurso, ...catalogos].map(nombre => solicitarAPI(
+                            nombre,
+                            nombre === recurso ? { filtros: this.filtros } : {}
+                        ))
                     );
 
                     this.registros = preparar ? registros.map(preparar) : registros;
@@ -296,9 +301,7 @@ function contexto() {
                 },
 
                 get totalPendiente() {
-                    return this.pendientes.reduce(
-                        (total, flete) => total + Number(flete.monto), 0
-                    );
+                    return sumarMontos(this.pendientes);
                 }
             });
         },
@@ -381,9 +384,7 @@ function contexto() {
                 procesandoPago: null,
 
                 get totalPendiente() {
-                    return this.registros.reduce(
-                        (total, flete) => total + Number(flete.monto), 0
-                    );
+                    return sumarMontos(this.registros);
                 },
 
                 async registrarPago(flete) {
@@ -436,6 +437,49 @@ function contexto() {
                     return busqueda.call(this).filter(
                         cambio => !this.tipo || cambio.tipo === this.tipo
                     );
+                }
+            });
+        },
+
+        vistaReportes() {
+            const sinFiltros = () => ({
+                inicio: "",
+                fin: "",
+                estatus: "",
+                id_cliente: "",
+                id_chofer: ""
+            });
+
+            const lista = crearLista({
+                recurso: "reportes",
+                catalogos: ["clientes", "choferes"]
+            });
+
+            return extender(lista, {
+                filtros: sinFiltros(),
+
+                get totalMonto() {
+                    return sumarMontos(this.registros);
+                },
+
+                get totalCobrado() {
+                    return sumarMontos(
+                        this.registros.filter(flete => Number(flete.pagado) === 1)
+                    );
+                },
+
+                get totalPorCobrar() {
+                    return this.totalMonto - this.totalCobrado;
+                },
+
+                limpiar() {
+                    this.filtros = sinFiltros();
+
+                    return this.cargar();
+                },
+
+                imprimir() {
+                    window.print();
                 }
             });
         }

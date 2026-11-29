@@ -3,6 +3,14 @@
 
 header("Content-Type: application/json; charset=UTF-8");
 
+const ESTATUS_FLETE = ["pendiente", "en_transito", "finalizado"];
+
+function fechaValida($fecha) {
+    $objeto = DateTimeImmutable::createFromFormat("!Y-m-d", $fecha);
+
+    return $objeto && $objeto->format("Y-m-d") === $fecha;
+}
+
 function responderFletes($codigo, $datos) {
     http_response_code($codigo);
     echo json_encode($datos, JSON_UNESCAPED_UNICODE);
@@ -46,7 +54,7 @@ function validarIdFlete($id) {
     return (int) $id;
 }
 
-function consultarFletes($pdo, $id = null, $soloPendientes = false) {
+function consultarFletes($pdo, $id = null, $soloPendientes = false, $filtros = []) {
     $sql = "
         SELECT
             f.id_flete,
@@ -71,8 +79,12 @@ function consultarFletes($pdo, $id = null, $soloPendientes = false) {
         INNER JOIN unidades u ON u.id_unidad = f.id_unidad
     ";
 
-    $condiciones = [];
+    $condiciones = array_keys($filtros);
     $parametros = [];
+
+    foreach ($filtros as [$nombre, $valor]) {
+        $parametros[$nombre] = $valor;
+    }
 
     if ($id !== null) {
         $condiciones[] = "f.id_flete = :id";
@@ -164,13 +176,7 @@ function validarDatosFlete($pdo, $datos) {
         ]);
     }
 
-    $estatusPermitidos = [
-        "pendiente",
-        "en_transito",
-        "finalizado"
-    ];
-
-    if (!in_array($estatus, $estatusPermitidos, true)) {
+    if (!in_array($estatus, ESTATUS_FLETE, true)) {
         responderFletes(400, ["error" => "El estatus no es válido."]);
     }
 
@@ -178,17 +184,10 @@ function validarDatosFlete($pdo, $datos) {
         "fecha_salida" => $fechaSalida,
         "fecha_entrega" => $fechaEntrega
     ] as $campo => $fecha) {
-        if ($fecha !== "") {
-            $fechaObjeto = DateTimeImmutable::createFromFormat("!Y-m-d", $fecha);
-
-            if (
-                !$fechaObjeto ||
-                $fechaObjeto->format("Y-m-d") !== $fecha
-            ) {
-                responderFletes(400, [
-                    "error" => "La fecha de $campo no es válida."
-                ]);
-            }
+        if ($fecha !== "" && !fechaValida($fecha)) {
+            responderFletes(400, [
+                "error" => "La fecha de $campo no es válida."
+            ]);
         }
     }
 
@@ -333,6 +332,10 @@ $recurso = $_GET["recurso"] ?? "";
 $id = $_GET["id"] ?? null;
 
 try {
+    if ($metodo === "GET" && $recurso === "reportes") {
+        consultarFletes($pdo, null, false, filtrosReporte($_GET));
+    }
+
     if ($metodo === "GET") {
         consultarFletes(
             $pdo,
@@ -353,7 +356,7 @@ try {
         marcarFletePagado($pdo, $id);
     }
 
-    header("Allow: GET, POST, PUT");
+    header($recurso === "reportes" ? "Allow: GET" : "Allow: GET, POST, PUT");
     responderFletes(405, ["error" => "Método no permitido para este recurso."]);
 
 } catch (PDOException $e) {
