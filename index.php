@@ -9,13 +9,15 @@
 
     <link rel="stylesheet" href="style.css">
 
+    <script defer src="https://cdn.jsdelivr.net/npm/pinecone-router@7.6.0/dist/router.min.js"></script>
     <script defer src="./app.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 
 <body>
 
-<div class="app" id="app" x-data="contexto" @keydown.escape.window="menu_abierto = false">
+<div class="app" id="app" x-data="contexto" @keydown.escape.window="menu_abierto = false"
+     @pinecone:end.document="al_cambiar_ruta()">
 
     <header>
         <div class="lado-izquierdo">
@@ -38,9 +40,9 @@
             <ul>
                 <li>
                     <button type="button" class="boton-seleccion" title="Dashboard"
-                            :class="{ selected: vista === 'dashboard' }"
-                            :aria-current="vista === 'dashboard' ? 'page' : false"
-                            @click="cambiar_vista('dashboard')">
+                            :class="{ selected: es_ruta('/') }"
+                            :aria-current="es_ruta('/') ? 'page' : false"
+                            @click="ir('/')">
                         <img src="./imagenes/home.svg" alt="">
                         <span>Dashboard</span>
                     </button>
@@ -48,9 +50,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Choferes"
-                            :class="{ selected: vista === 'choferes' }"
-                            :aria-current="vista === 'choferes' ? 'page' : false"
-                            @click="cambiar_vista('choferes')">
+                            :class="{ selected: es_ruta('/choferes') }"
+                            :aria-current="es_ruta('/choferes') ? 'page' : false"
+                            @click="ir('/choferes')">
                         <img src="./imagenes/Choferes.svg" alt="">
                         <span>Choferes</span>
                     </button>
@@ -58,9 +60,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Clientes"
-                            :class="{ selected: vista === 'clientes' }"
-                            :aria-current="vista === 'clientes' ? 'page' : false"
-                            @click="cambiar_vista('clientes')">
+                            :class="{ selected: es_ruta('/clientes') }"
+                            :aria-current="es_ruta('/clientes') ? 'page' : false"
+                            @click="ir('/clientes')">
                         <img src="./imagenes/Clientes.svg" alt="">
                         <span>Clientes</span>
                     </button>
@@ -68,9 +70,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Unidades"
-                            :class="{ selected: vista === 'unidades' }"
-                            :aria-current="vista === 'unidades' ? 'page' : false"
-                            @click="cambiar_vista('unidades')">
+                            :class="{ selected: es_ruta('/unidades') }"
+                            :aria-current="es_ruta('/unidades') ? 'page' : false"
+                            @click="ir('/unidades')">
                         <img src="./imagenes/unidades.svg" alt="">
                         <span>Unidades</span>
                     </button>
@@ -78,9 +80,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Fletes"
-                            :class="{ selected: vista === 'fletes' }"
-                            :aria-current="vista === 'fletes' ? 'page' : false"
-                            @click="cambiar_vista('fletes')">
+                            :class="{ selected: es_ruta('/fletes') }"
+                            :aria-current="es_ruta('/fletes') ? 'page' : false"
+                            @click="ir('/fletes')">
                         <img src="./imagenes/fletes.svg" alt="">
                         <span>Fletes</span>
                     </button>
@@ -88,9 +90,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Fletes por pagar"
-                            :class="{ selected: vista === 'fletes_por_pagar' }"
-                            :aria-current="vista === 'fletes_por_pagar' ? 'page' : false"
-                            @click="cambiar_vista('fletes_por_pagar')">
+                            :class="{ selected: es_ruta('/fletes-por-pagar') }"
+                            :aria-current="es_ruta('/fletes-por-pagar') ? 'page' : false"
+                            @click="ir('/fletes-por-pagar')">
                         <img src="./imagenes/flete-pendiente.svg" alt="">
                         <span>Fletes por pagar</span>
                     </button>
@@ -98,9 +100,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Reportes"
-                            :class="{ selected: vista === 'reportes' }"
-                            :aria-current="vista === 'reportes' ? 'page' : false"
-                            @click="cambiar_vista('reportes')">
+                            :class="{ selected: es_ruta('/reportes') }"
+                            :aria-current="es_ruta('/reportes') ? 'page' : false"
+                            @click="ir('/reportes')">
                         <img src="./imagenes/reportes.svg" alt="">
                         <span>Reportes</span>
                     </button>
@@ -108,9 +110,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Historial"
-                            :class="{ selected: vista === 'historial' }"
-                            :aria-current="vista === 'historial' ? 'page' : false"
-                            @click="cambiar_vista('historial')">
+                            :class="{ selected: es_ruta('/historial') }"
+                            :aria-current="es_ruta('/historial') ? 'page' : false"
+                            @click="ir('/historial')">
                         <img src="./imagenes/historial.svg" alt="">
                         <span>Historial</span>
                     </button>
@@ -118,9 +120,9 @@
 
                 <li>
                     <button type="button" class="boton-seleccion" title="Créditos"
-                            :class="{ selected: vista === 'creditos' }"
-                            :aria-current="vista === 'creditos' ? 'page' : false"
-                            @click="cambiar_vista('creditos')">
+                            :class="{ selected: es_ruta('/creditos') }"
+                            :aria-current="es_ruta('/creditos') ? 'page' : false"
+                            @click="ir('/creditos')">
                         <img src="./imagenes/creditos.svg" alt="">
                         <span>Créditos</span>
                     </button>
@@ -136,57 +138,67 @@
 
         <div class="cuerpo-templates" id="principal">
 
-            <template x-if="vista === 'dashboard'">
+            <template x-route="/" x-template>
                 <div>
                     <?php include "./componentes/dashboard.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'choferes'">
+            <template x-route="/choferes" x-template>
                 <div>
                     <?php include "./componentes/choferes.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'clientes'">
+            <template x-route="/clientes" x-template>
                 <div>
                     <?php include "./componentes/clientes.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'unidades'">
+            <template x-route="/unidades" x-template>
                 <div>
                     <?php include "./componentes/unidades.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'fletes'">
+            <template x-route="/fletes" x-template>
                 <div>
                     <?php include "./componentes/fletes.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'fletes_por_pagar'">
+            <template x-route="/fletes-por-pagar" x-template>
                 <div>
                     <?php include "./componentes/fletes-por-pagar.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'reportes'">
+            <template x-route="/reportes" x-template>
                 <div>
                     <?php include "./componentes/reportes.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'historial'">
+            <template x-route="/historial" x-template>
                 <div>
                     <?php include "./componentes/historial.html"; ?>
                 </div>
             </template>
 
-            <template x-if="vista === 'creditos'">
+            <template x-route="/creditos" x-template>
                 <div>
                     <?php include "./componentes/creditos.html"; ?>
+                </div>
+            </template>
+
+            <template x-route="notfound" x-template>
+                <div class="estado-vacio">
+                    <h2>Página no encontrada</h2>
+                    <p>La dirección que abriste no existe.</p>
+                    <button type="button" class="dashboard-enlace" @click="ir('/')">
+                        Ir al Dashboard
+                    </button>
                 </div>
             </template>
 

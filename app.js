@@ -1,14 +1,18 @@
+document.addEventListener("alpine:init", () => {
+    window.PineconeRouter.settings({ hash: true });
+});
+
 function contexto() {
     const TITULOS = {
-        dashboard: "Dashboard",
-        clientes: "Clientes",
-        unidades: "Unidades",
-        choferes: "Choferes",
-        fletes: "Fletes",
-        fletes_por_pagar: "Fletes por pagar",
-        reportes: "Reportes",
-        historial: "Historial",
-        creditos: "Créditos"
+        "/": "Dashboard",
+        "/clientes": "Clientes",
+        "/unidades": "Unidades",
+        "/choferes": "Choferes",
+        "/fletes": "Fletes",
+        "/fletes-por-pagar": "Fletes por pagar",
+        "/reportes": "Reportes",
+        "/historial": "Historial",
+        "/creditos": "Créditos"
     };
 
     const ESTATUS = {
@@ -270,7 +274,6 @@ function contexto() {
     }
 
     return {
-        vista: "dashboard",
         menu_abierto: false,
 
         formatearMonto,
@@ -278,11 +281,18 @@ function contexto() {
         etiquetaPago,
 
         titulo_vista() {
-            return TITULOS[this.vista] ?? "Gestión de Fletes";
+            return TITULOS[this.$router.context.path] ?? "Gestión de Fletes";
         },
 
-        cambiar_vista(nombre) {
-            this.vista = nombre;
+        es_ruta(ruta) {
+            return this.$router.context.path === ruta;
+        },
+
+        ir(ruta) {
+            this.$router.navigate(ruta);
+        },
+
+        al_cambiar_ruta() {
             window.scrollTo({ top: 0, behavior: "instant" });
 
             if (window.matchMedia("(max-width: 640px)").matches) {
